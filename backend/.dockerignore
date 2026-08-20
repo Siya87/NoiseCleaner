@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+venv/
+.venv/
+uploads/
+processing/
+outputs/
+temp/
+*.wav
+*.mp4
+!real_speech_noisy.mp4
+.env
+.git
+.gitignore

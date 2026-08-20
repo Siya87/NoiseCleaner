@@ -1,0 +1,26 @@
+# Environments & Venv
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Temporary and Upload media files
+uploads/
+processing/
+outputs/
+temp/
+*.wav
+*.mp4
+!backend/generate_sample_video.py
+
+# Environment
+.env
+.DS_Store

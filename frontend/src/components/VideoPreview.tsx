@@ -1,0 +1,225 @@
+import React, { useMemo } from 'react';
+import { 
+  FileVideo, 
+  Trash2, 
+  Wand2, 
+  Clock, 
+  HardDrive, 
+  Volume2, 
+  VolumeX, 
+  AlertTriangle,
+  Sliders,
+  CheckCircle2
+} from 'lucide-react';
+import { ProcessingMode } from '../types';
+
+interface VideoPreviewProps {
+  file: File;
+  durationSeconds?: number | null;
+  hasAudio?: boolean | null;
+  mode: ProcessingMode;
+  onModeChange: (mode: ProcessingMode) => void;
+  onRemoveFile: () => void;
+  onStartProcessing: () => void;
+}
+
+export const VideoPreview: React.FC<VideoPreviewProps> = ({
+  file,
+  durationSeconds,
+  hasAudio = true,
+  mode,
+  onModeChange,
+  onRemoveFile,
+  onStartProcessing,
+}) => {
+  const formattedSize = useMemo(() => {
+    const mb = file.size / (1024 * 1024);
+    return `${mb.toFixed(1)} MB`;
+  }, [file.size]);
+
+  const formattedDuration = useMemo(() => {
+    if (!durationSeconds || isNaN(durationSeconds)) return 'Analyzing...';
+    const mins = Math.floor(durationSeconds / 60);
+    const secs = Math.floor(durationSeconds % 60);
+    return `${mins}:${secs.toString().padStart(2, '0')}`;
+  }, [durationSeconds]);
+
+  const videoObjectUrl = useMemo(() => {
+    return URL.createObjectURL(file);
+  }, [file]);
+
+  return (
+    <div className="w-full bg-slate-900/80 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        {/* Left Col: HTML5 Video Preview Player */}
+        <div className="lg:col-span-7 flex flex-col gap-4">
+          <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner flex items-center justify-center group">
+            <video
+              src={videoObjectUrl}
+              controls
+              className="w-full h-full object-contain"
+            />
+          </div>
+
+          {/* File Meta Badges */}
+          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60 font-mono">
+              <FileVideo className="w-3.5 h-3.5 text-cyan-400" />
+              <span className="truncate max-w-[160px]" title={file.name}>{file.name}</span>
+            </div>
+
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60 font-mono">
+              <HardDrive className="w-3.5 h-3.5 text-indigo-400" />
+              <span>{formattedSize}</span>
+            </div>
+
+            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60 font-mono">
+              <Clock className="w-3.5 h-3.5 text-emerald-400" />
+              <span>{formattedDuration}</span>
+            </div>
+
+            {hasAudio === false ? (
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-400 font-semibold">
+                <VolumeX className="w-3.5 h-3.5" />
+                <span>No Audio Stream</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-semibold">
+                <Volume2 className="w-3.5 h-3.5" />
+                <span>Audio Stream OK</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Right Col: Controls & Settings */}
+        <div className="lg:col-span-5 flex flex-col justify-between gap-6">
+          <div>
+            <div className="flex items-center justify-between mb-4">
+              <h4 className="text-lg font-bold text-white flex items-center gap-2">
+                <Sliders className="w-5 h-5 text-cyan-400" />
+                Processing Mode
+              </h4>
+              <span className="text-xs text-slate-400 font-medium">Select Strength</span>
+            </div>
+
+            {/* Mode Option Cards */}
+            <div className="grid grid-cols-1 gap-3 mb-4">
+              
+              {/* Light Mode */}
+              <button
+                type="button"
+                onClick={() => onModeChange('light')}
+                className={`p-3.5 rounded-2xl border text-left transition-all flex items-start justify-between ${
+                  mode === 'light'
+                    ? 'border-cyan-400 bg-cyan-950/40 shadow-lg shadow-cyan-500/10'
+                    : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-sm text-white">Light</span>
+                    {mode === 'light' && <CheckCircle2 className="w-4 h-4 text-cyan-400" />}
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    For clean speech. Removes background hum with minimal voice changes.
+                  </p>
+                </div>
+              </button>
+
+              {/* Balanced Mode (Default) */}
+              <button
+                type="button"
+                onClick={() => onModeChange('balanced')}
+                className={`p-3.5 rounded-2xl border text-left transition-all flex items-start justify-between ${
+                  mode === 'balanced'
+                    ? 'border-cyan-400 bg-cyan-950/40 shadow-lg shadow-cyan-500/10'
+                    : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-sm text-white">Balanced</span>
+                    <span className="px-1.5 py-0.2 rounded text-[10px] bg-cyan-500/20 text-cyan-300 font-semibold">Recommended</span>
+                    {mode === 'balanced' && <CheckCircle2 className="w-4 h-4 text-cyan-400" />}
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Optimal balance between background noise removal and natural speech.
+                  </p>
+                </div>
+              </button>
+
+              {/* Strong Mode */}
+              <button
+                type="button"
+                onClick={() => onModeChange('strong')}
+                className={`p-3.5 rounded-2xl border text-left transition-all flex items-start justify-between ${
+                  mode === 'strong'
+                    ? 'border-cyan-400 bg-cyan-950/40 shadow-lg shadow-cyan-500/10'
+                    : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
+                }`}
+              >
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-sm text-white">Strong</span>
+                    {mode === 'strong' && <CheckCircle2 className="w-4 h-4 text-cyan-400" />}
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    For loud fans, AC, room hum, or heavy traffic noise.
+                  </p>
+                </div>
+              </button>
+            </div>
+
+            {/* Strong Mode Warning Banner */}
+            {mode === 'strong' && (
+              <div className="p-3.5 rounded-xl bg-amber-950/40 border border-amber-700/50 text-amber-300 text-xs flex items-start gap-2.5 mb-4">
+                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+                <p>Strong processing may slightly affect natural voice quality.</p>
+              </div>
+            )}
+
+            {/* No Audio Warning Banner */}
+            {hasAudio === false && (
+              <div className="p-4 rounded-2xl bg-rose-950/50 border border-rose-800 text-rose-200 text-xs flex items-start gap-3 mb-4">
+                <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
+                <div>
+                  <p className="font-bold text-sm text-rose-100">No Audio Track Detected</p>
+                  <p className="mt-0.5">This video does not contain an audio track. Please upload an MP4 that has recorded audio.</p>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onRemoveFile}
+              className="flex-1 py-3 px-4 rounded-2xl border border-slate-700 text-slate-300 hover:text-white hover:bg-slate-800/80 font-semibold text-sm transition-all flex items-center justify-center gap-2"
+            >
+              <Trash2 className="w-4 h-4 text-slate-400" />
+              Remove File
+            </button>
+
+            <button
+              type="button"
+              disabled={hasAudio === false}
+              onClick={onStartProcessing}
+              className={`flex-1 py-3 px-6 rounded-2xl font-bold text-sm transition-all shadow-xl flex items-center justify-center gap-2.5 ${
+                hasAudio === false
+                  ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700/50'
+                  : 'bg-gradient-to-r from-cyan-500 via-teal-400 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-slate-950 shadow-cyan-500/25 hover:scale-[1.02] active:scale-[0.98]'
+              }`}
+            >
+              <Wand2 className="w-4 h-4 text-slate-950 stroke-[2.5]" />
+              Clean Audio
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  );
+};
