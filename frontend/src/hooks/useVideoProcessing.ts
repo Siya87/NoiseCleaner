@@ -114,9 +114,19 @@ export function useVideoProcessing() {
     } catch (err: any) {
       stopPolling();
       setStatus('failed');
-      const msg = err.response?.data?.detail || 'Failed to upload and process video. Please check your connection.';
+      let msg = err.response?.data?.detail;
+      if (!msg) {
+        if (err.code === 'ECONNABORTED' || err.message?.includes('timeout')) {
+          msg = 'Connection timed out. The Render backend server may be waking up from cold start. Please try again in a few seconds.';
+        } else if (err.response?.status === 502 || err.response?.status === 503) {
+          msg = 'Backend server is currently starting up or unavailable. Please wait a moment and try again.';
+        } else {
+          msg = 'Failed to upload and process video. Please check your connection.';
+        }
+      }
       setError(msg);
     }
+
   };
 
   const cancelProcessing = async () => {

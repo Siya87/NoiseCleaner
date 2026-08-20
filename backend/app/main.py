@@ -48,7 +48,8 @@ app.add_middleware(
     allow_credentials=not has_wildcard,
     allow_methods=["*"],
     allow_headers=["*"],
-    allow_origin_regex=r"https://.*\.vercel\.app"
+    allow_origin_regex=r"https://.*\.vercel\.app|https://.*\.onrender\.com"
+
 )
 
 
