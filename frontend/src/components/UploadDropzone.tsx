@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { UploadCloud, FileVideo, AlertCircle, Sparkles } from 'lucide-react';
+import { UploadCloud, FileVideo, AlertCircle, Sparkles, ShieldCheck, Film } from 'lucide-react';
 
 interface UploadDropzoneProps {
   onFileSelected: (file: File) => void;
@@ -20,14 +20,14 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
     // Validate file type (extension + MIME)
     const isMp4Ext = file.name.toLowerCase().endsWith('.mp4') || file.name.toLowerCase().endsWith('.m4v');
     if (!isMp4Ext) {
-      setValidationError('Please upload an MP4 video file (.mp4 or .m4v).');
+      setValidationError('Unsupported file. Please upload an MP4 video (.mp4 or .m4v).');
       return;
     }
 
     // Validate file size limit
     const maxBytes = maxSizeMB * 1024 * 1024;
     if (file.size > maxBytes) {
-      setValidationError(`File is larger than the ${maxSizeMB}MB size limit.`);
+      setValidationError(`File too large. NoiseCleaner supports MP4 files up to ${maxSizeMB} MB. Please choose another file.`);
       return;
     }
 
@@ -71,10 +71,19 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         onClick={() => fileInputRef.current?.click()}
-        className={`relative group cursor-pointer overflow-hidden rounded-3xl border-2 border-dashed transition-all duration-300 p-8 sm:p-12 text-center flex flex-col items-center justify-center ${
+        tabIndex={0}
+        role="button"
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInputRef.current?.click();
+          }
+        }}
+        aria-label="Upload MP4 video for noise reduction"
+        className={`relative group cursor-pointer overflow-hidden rounded-3xl border-2 border-dashed transition-all duration-300 p-8 sm:p-12 text-center flex flex-col items-center justify-center focus:outline-none focus:ring-2 focus:ring-cyan-500/50 ${
           isDragging
-            ? 'border-cyan-400 bg-cyan-950/30 scale-[1.01] shadow-2xl shadow-cyan-500/20'
-            : 'border-slate-700/80 hover:border-slate-500 bg-slate-900/40 hover:bg-slate-900/70 shadow-xl'
+            ? 'border-cyan-400 bg-cyan-950/40 scale-[1.01] shadow-2xl shadow-cyan-500/20'
+            : 'border-slate-800 hover:border-slate-600 bg-slate-900/50 hover:bg-slate-900/80 shadow-xl'
         }`}
       >
         {/* Decorative ambient gradient backdrop */}
@@ -82,7 +91,7 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
 
         {/* Upload Icon Container */}
         <div className="relative mb-5">
-          <div className="w-20 h-20 rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center shadow-inner group-hover:scale-110 group-hover:border-cyan-500/50 group-hover:shadow-cyan-500/10 transition-all duration-300">
+          <div className="w-20 h-20 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-center shadow-inner group-hover:scale-110 group-hover:border-cyan-500/50 group-hover:shadow-cyan-500/10 transition-all duration-300">
             <UploadCloud className="w-10 h-10 text-cyan-400 stroke-[1.75]" />
           </div>
           <div className="absolute -top-1 -right-1 w-6 h-6 rounded-full bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center animate-pulse">
@@ -100,13 +109,22 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
           or <span className="text-cyan-400 font-semibold underline underline-offset-4 decoration-cyan-500/40 hover:decoration-cyan-400">click to browse</span>
         </p>
 
-        {/* Format Badge */}
-        <div className="inline-flex items-center gap-3 px-4 py-2 rounded-full bg-slate-800/60 border border-slate-700/60 text-xs text-slate-300 font-mono">
-          <span className="flex items-center gap-1 text-cyan-400 font-semibold">
-            <FileVideo className="w-3.5 h-3.5" /> MP4
-          </span>
-          <span className="w-1 h-1 rounded-full bg-slate-600" />
-          <span>Max {maxSizeMB}MB</span>
+        {/* Format Badges */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs font-medium text-slate-300">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 font-mono text-cyan-300">
+            <FileVideo className="w-3.5 h-3.5 text-cyan-400" />
+            <span>MP4 Format</span>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 font-mono text-indigo-300">
+            <Film className="w-3.5 h-3.5 text-indigo-400" />
+            <span>Maximum {maxSizeMB} MB</span>
+          </div>
+
+          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 font-mono text-emerald-300">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+            <span>No video re-encoding</span>
+          </div>
         </div>
 
         {/* Hidden File Input */}
@@ -123,10 +141,17 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
       {validationError && (
         <div className="mt-4 p-4 rounded-2xl bg-rose-950/40 border border-rose-800/60 flex items-start gap-3 text-rose-300 text-sm animate-fadeIn">
           <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
-          <div>
-            <p className="font-semibold text-rose-200">Invalid File</p>
+          <div className="flex-1">
+            <p className="font-semibold text-rose-200">Upload Issue</p>
             <p className="text-rose-300/90">{validationError}</p>
           </div>
+          <button
+            type="button"
+            onClick={() => setValidationError(null)}
+            className="text-xs text-rose-400 hover:text-white underline font-semibold"
+          >
+            Dismiss
+          </button>
         </div>
       )}
     </div>

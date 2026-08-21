@@ -12,7 +12,7 @@ from app.services.job_service import job_service
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # Startup: log settings
-    logger.info("Initializing ClearVoice Backend API...")
+    logger.info("Initializing NoiseCleaner Backend API...")
     logger.info(f"CORS origins: {settings.CORS_ORIGINS}")
     logger.info(f"Max file size: {settings.MAX_FILE_SIZE_MB} MB")
     
@@ -29,14 +29,15 @@ async def lifespan(app: FastAPI):
     yield
     # Shutdown
     cleanup_task.cancel()
-    logger.info("ClearVoice Backend API shut down cleanly.")
+    logger.info("NoiseCleaner Backend API shut down cleanly.")
 
 app = FastAPI(
-    title="ClearVoice API",
+    title="NoiseCleaner API",
     description="Production-Ready MP4 Background Noise Reduction API",
     version="1.0.0",
     lifespan=lifespan
 )
+
 
 # CORS configuration
 raw_origins = [o.strip() for o in settings.CORS_ORIGINS.split(",") if o.strip()]
@@ -70,8 +71,9 @@ app.include_router(processing.router, prefix="/api/videos", tags=["Processing"])
 @app.get("/")
 async def root():
     return {
-        "app": "ClearVoice API",
+        "app": "NoiseCleaner API",
         "status": "running",
         "docs": "/docs",
         "health": "/api/health"
     }
+

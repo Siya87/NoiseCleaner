@@ -8,7 +8,7 @@ import { ErrorMessage } from './components/ErrorMessage';
 import { HowItWorks } from './components/HowItWorks';
 import { Footer } from './components/Footer';
 import { useVideoProcessing } from './hooks/useVideoProcessing';
-import { Sparkles, ShieldCheck, Zap } from 'lucide-react';
+import { Sparkles } from 'lucide-react';
 
 export function App() {
   const {
@@ -36,42 +36,42 @@ export function App() {
       const el = document.getElementById('how-it-works');
       el?.scrollIntoView({ behavior: 'smooth' });
     } else if (target === 'about') {
-      const el = document.getElementById('how-it-works');
+      const el = document.getElementById('about');
       el?.scrollIntoView({ behavior: 'smooth' });
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950 flex flex-col justify-between">
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950 flex flex-col justify-between overflow-x-hidden">
       
       {/* Background Ambient Glows */}
       <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-cyan-500/10 blur-[140px] pointer-events-none rounded-full" />
       <div className="fixed bottom-0 right-10 w-[500px] h-[300px] bg-indigo-500/10 blur-[120px] pointer-events-none rounded-full" />
 
       <div>
-        {/* Header */}
+        {/* Header Navigation */}
         <Header onNavClick={handleNavClick} />
 
         {/* Main Hero & Workspace Container */}
-        <main className="max-w-4xl mx-auto px-4 sm:px-6 py-12">
+        <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
           
           {/* Hero Header Section */}
           <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold mb-4">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>FFmpeg + Speech Enhancement Pipeline</span>
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold mb-4 shadow-sm">
+              <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
+              <span>FFmpeg Audio Denoising & Stream Preservation</span>
             </div>
 
-            <h1 className="text-4xl sm:text-5xl font-black text-white tracking-tight mb-4 leading-tight">
-              Clear background noise from your <span className="bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">MP4 videos</span>
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight mb-4 leading-tight">
+              Remove background noise from your <span className="bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">videos</span>
             </h1>
 
             <p className="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto font-normal leading-relaxed">
-              Upload an MP4 and automatically clean the audio while keeping your video intact.
+              Clean speech, reduce unwanted background noise, and keep your original video quality.
             </p>
           </div>
 
-          {/* Dynamic Workflow Area */}
+          {/* Dynamic Workflow Workspace Area */}
           <div className="transition-all duration-300">
             {/* 1. Idle State: Dropzone */}
             {status === 'idle' && !selectedFile && (
@@ -119,16 +119,17 @@ export function App() {
             )}
           </div>
 
-          {/* How It Works Section */}
+          {/* How It Works & Informational Sections */}
           <HowItWorks />
 
         </main>
       </div>
 
       {/* Footer */}
-      <Footer />
+      <Footer onNavClick={handleNavClick} />
 
     </div>
   );
 }
+
 export default App;
