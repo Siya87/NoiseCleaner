@@ -140,6 +140,15 @@ export function useVideoProcessing() {
       stopPolling();
       setStatus('failed');
       let msg = err.response?.data?.detail;
+      if (typeof msg !== 'string') {
+        if (Array.isArray(msg)) {
+          msg = msg.map((m: any) => m.msg || m.detail || String(m)).join(', ');
+        } else if (msg && typeof msg === 'object') {
+          msg = msg.message || msg.detail || JSON.stringify(msg);
+        } else {
+          msg = null;
+        }
+      }
       if (!msg) {
         if (err.code === 'ECONNABORTED' || err.message?.includes('timeout')) {
           msg = 'Connection timed out. The backend server may be waking up from cold start. Please try again in a few seconds.';

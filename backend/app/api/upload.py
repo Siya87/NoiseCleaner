@@ -68,8 +68,8 @@ async def upload_video(file: UploadFile = File(...)):
         info = ffmpeg_service.probe_file(input_path)
         job.duration_seconds = info.get("duration")
         job.has_audio = info.get("has_audio", False)
-        job.has_video = info.get("has_video", False)
         job.media_type = get_media_type(original_filename)
+        job.has_video = (info.get("has_video", False) and job.media_type == "video")
 
         if not job.has_audio:
             logger.info(f"Uploaded file {job_id} has no audio stream.")
