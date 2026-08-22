@@ -1,10 +1,12 @@
 import React, { useRef, useState } from 'react';
-import { UploadCloud, FileVideo, AlertCircle, Sparkles, ShieldCheck, Film } from 'lucide-react';
+import { UploadCloud, FileVideo, AlertCircle, Sparkles, ShieldCheck, HardDrive, Music } from 'lucide-react';
 
 interface UploadDropzoneProps {
   onFileSelected: (file: File) => void;
   maxSizeMB?: number;
 }
+
+const SUPPORTED_EXTENSIONS = ['.mp4', '.m4v', '.mov', '.qt', '.wav', '.mp3'];
 
 export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
   onFileSelected,
@@ -17,17 +19,18 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
   const validateAndPass = (file: File) => {
     setValidationError(null);
 
-    // Validate file type (extension + MIME)
-    const isMp4Ext = file.name.toLowerCase().endsWith('.mp4') || file.name.toLowerCase().endsWith('.m4v');
-    if (!isMp4Ext) {
-      setValidationError('Unsupported file. Please upload an MP4 video (.mp4 or .m4v).');
+    const fileNameLower = file.name.toLowerCase();
+    const isSupported = SUPPORTED_EXTENSIONS.some(ext => fileNameLower.endsWith(ext));
+
+    if (!isSupported) {
+      setValidationError('Unsupported file format. Please upload an MP4, MOV, WAV, or MP3 file.');
       return;
     }
 
     // Validate file size limit
     const maxBytes = maxSizeMB * 1024 * 1024;
     if (file.size > maxBytes) {
-      setValidationError(`File too large. NoiseCleaner supports MP4 files up to ${maxSizeMB} MB. Please choose another file.`);
+      setValidationError(`File too large. NoiseCleaner supports files up to ${maxSizeMB} MB. Please choose another file.`);
       return;
     }
 
@@ -79,7 +82,7 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
             fileInputRef.current?.click();
           }
         }}
-        aria-label="Upload MP4 video for noise reduction"
+        aria-label="Upload video or audio for noise reduction"
         className={`relative group cursor-pointer overflow-hidden rounded-3xl border-2 border-dashed transition-all duration-300 p-8 sm:p-12 text-center flex flex-col items-center justify-center focus:outline-none focus:ring-2 focus:ring-cyan-500/50 ${
           isDragging
             ? 'border-cyan-400 bg-cyan-950/40 scale-[1.01] shadow-2xl shadow-cyan-500/20'
@@ -101,7 +104,7 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
 
         {/* Primary Callout */}
         <h3 className="text-2xl font-bold text-white tracking-tight mb-2">
-          Drop your MP4 here
+          Drop your media file here
         </h3>
 
         {/* Secondary Callout */}
@@ -111,19 +114,19 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
 
         {/* Format Badges */}
         <div className="flex flex-wrap items-center justify-center gap-2.5 text-xs font-medium text-slate-300">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 font-mono text-cyan-300">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 font-mono text-cyan-300">
             <FileVideo className="w-3.5 h-3.5 text-cyan-400" />
-            <span>MP4 Format</span>
+            <span>MP4 • MOV • WAV • MP3</span>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 font-mono text-indigo-300">
-            <Film className="w-3.5 h-3.5 text-indigo-400" />
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 font-mono text-indigo-300">
+            <HardDrive className="w-3.5 h-3.5 text-indigo-400" />
             <span>Maximum {maxSizeMB} MB</span>
           </div>
 
-          <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 font-mono text-emerald-300">
+          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60 font-mono text-emerald-300">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>No video re-encoding</span>
+            <span>Adaptive Noise Reduction</span>
           </div>
         </div>
 
@@ -131,7 +134,7 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
         <input
           ref={fileInputRef}
           type="file"
-          accept="video/mp4,video/x-m4v,.mp4,.m4v"
+          accept="video/mp4,video/quicktime,audio/wav,audio/x-wav,audio/mpeg,.mp4,.m4v,.mov,.qt,.wav,.mp3"
           onChange={handleFileInputChange}
           className="hidden"
         />
@@ -157,3 +160,4 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
     </div>
   );
 };
+

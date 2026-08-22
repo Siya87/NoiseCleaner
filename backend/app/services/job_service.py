@@ -8,20 +8,21 @@ from concurrent.futures import ThreadPoolExecutor
 
 from app.config import settings
 from app.utils.logger import logger
-from app.utils.file_utils import get_job_paths, get_cleaned_filename
+from app.utils.file_utils import get_job_paths, get_cleaned_filename, get_media_type
 from app.services.ffmpeg_service import ffmpeg_service
 from app.services.audio_service import audio_service
 from app.services.noise_reduction import noise_reduction_engine
 
 STAGES = {
-    "uploading": {"desc": "Uploading your video...", "progress": 10},
-    "preparing_audio": {"desc": "Extracting audio from your video...", "progress": 25},
+    "uploading": {"desc": "Uploading your file...", "progress": 10},
+    "preparing_audio": {"desc": "Preparing audio stream...", "progress": 25},
     "analyzing": {"desc": "Analyzing background noise...", "progress": 40},
-    "removing_noise": {"desc": "Cleaning your audio...", "progress": 60},
+    "removing_noise": {"desc": "Cleaning audio...", "progress": 60},
     "enhancing_voice": {"desc": "Improving speech clarity...", "progress": 75},
-    "rebuilding_video": {"desc": "Combining cleaned audio with your video...", "progress": 90},
-    "finalizing": {"desc": "Preparing your cleaned video...", "progress": 98},
-    "complete": {"desc": "Your video is ready.", "progress": 100},
+    "rebuilding_video": {"desc": "Combining cleaned audio with video...", "progress": 90},
+    "exporting_audio": {"desc": "Exporting cleaned audio file...", "progress": 90},
+    "finalizing": {"desc": "Preparing your cleaned file...", "progress": 98},
+    "complete": {"desc": "Your file is ready.", "progress": 100},
 }
 
 class JobState:
@@ -29,6 +30,7 @@ class JobState:
         self.job_id = job_id
         self.original_filename = original_filename
         self.cleaned_filename = get_cleaned_filename(original_filename)
+        self.media_type = get_media_type(original_filename)
         self.status = "uploaded"  # uploaded, processing, completed, failed, cancelled
         self.stage = "uploading"
         self.stage_description = STAGES["uploading"]["desc"]
@@ -40,6 +42,7 @@ class JobState:
         self.duration_seconds: Optional[float] = None
         self.file_size_bytes: int = 0
         self.has_audio: bool = True
+        self.has_video: bool = (self.media_type == "video")
         self.cancel_requested: bool = False
 
     def update_stage(self, stage_key: str, error: Optional[str] = None):
@@ -68,6 +71,8 @@ class JobState:
             "stage_description": self.stage_description,
             "progress": self.progress,
             "mode": self.mode,
+            "media_type": self.media_type,
+            "has_video": self.has_video,
             "error": self.error,
             "filename": self.original_filename,
             "cleaned_filename": self.cleaned_filename,
@@ -153,18 +158,19 @@ class JobService:
 
         try:
             paths = get_job_paths(job_id)
-            input_video_path = os.path.join(paths["upload_dir"], "original.mp4")
+            ext = os.path.splitext(job.original_filename)[1].lower()
+            input_media_path = os.path.join(paths["upload_dir"], f"original{ext}")
             raw_wav_path = os.path.join(paths["processing_dir"], "extracted_raw.wav")
             cleaned_wav_path = os.path.join(paths["processing_dir"], "cleaned.wav")
-            final_mp4_path = os.path.join(paths["output_dir"], job.cleaned_filename)
+            final_output_path = os.path.join(paths["output_dir"], job.cleaned_filename)
 
             if job.cancel_requested:
                 return
 
-            # Stage 2: Extract audio
-            logger.info(f"[{job_id}] Stage 2: Extracting audio")
+            # Stage 2: Extract/Prepare audio
+            logger.info(f"[{job_id}] Stage 2: Preparing audio stream")
             job.update_stage("preparing_audio")
-            ffmpeg_service.extract_audio(input_video_path, raw_wav_path)
+            ffmpeg_service.extract_audio(input_media_path, raw_wav_path)
 
             if job.cancel_requested:
                 return
@@ -194,20 +200,28 @@ class JobService:
             if job.cancel_requested:
                 return
 
-            # Stage 6: Rebuilding video
-            logger.info(f"[{job_id}] Stage 6: Rebuilding video")
-            job.update_stage("rebuilding_video")
-            ffmpeg_service.combine_audio_video(
-                original_video_path=input_video_path,
-                cleaned_audio_path=cleaned_wav_path,
-                output_mp4_path=final_mp4_path
-            )
+            # Stage 6: Rebuilding video OR Exporting audio
+            if job.has_video:
+                logger.info(f"[{job_id}] Stage 6: Rebuilding video with original video stream copy")
+                job.update_stage("rebuilding_video")
+                ffmpeg_service.combine_audio_video(
+                    original_video_path=input_media_path,
+                    cleaned_audio_path=cleaned_wav_path,
+                    output_video_path=final_output_path
+                )
+            else:
+                logger.info(f"[{job_id}] Stage 6: Exporting cleaned audio file")
+                job.update_stage("exporting_audio")
+                ffmpeg_service.export_audio(
+                    cleaned_wav_path=cleaned_wav_path,
+                    output_audio_path=final_output_path
+                )
 
             if job.cancel_requested:
                 return
 
             # Stage 7: Finalizing
-            logger.info(f"[{job_id}] Stage 7: Finalizing")
+            logger.info(f"[{job_id}] Stage 7: Finalizing output")
             job.update_stage("finalizing")
             time.sleep(0.2)
 
@@ -227,8 +241,6 @@ class JobService:
                     self.cleanup_job_files(job_id)
             except Exception as ex:
                 logger.error(f"Error cleaning processing dir for job {job_id}: {ex}")
-
-
 
 
 job_service = JobService()

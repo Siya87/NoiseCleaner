@@ -48,7 +48,7 @@ export const HowItWorks: React.FC = () => {
                 Upload & Analyze
               </h3>
               <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
-                Upload your MP4 and analyze its audio track automatically to detect noise levels and audio formats.
+                Upload your MP4, MOV, WAV, or MP3 file and analyze its audio track automatically to detect noise levels.
               </p>
             </div>
 
@@ -73,10 +73,10 @@ export const HowItWorks: React.FC = () => {
               </div>
               <h3 className="text-lg font-bold text-white mb-2 flex items-center gap-2">
                 <Video className="w-5 h-5 text-indigo-400" />
-                Rebuild Your Video
+                Rebuild & Export
               </h3>
               <p className="text-slate-400 text-xs sm:text-sm leading-relaxed">
-                The cleaned audio is combined with the original video stream. Original video stream is preserved without re-encoding.
+                For video files, original video streams are preserved with zero-loss stream copying. Audio files are exported cleanly in native WAV or MP3 formats.
               </p>
             </div>
 
@@ -93,7 +93,7 @@ export const HowItWorks: React.FC = () => {
               Technical Benefits
             </h3>
             <p className="text-slate-400 text-xs sm:text-sm mt-1">
-              Built for speed, stream preservation, and natural vocal clarity.
+              Built for speed, stream preservation, and natural vocal clarity across video and audio formats.
             </p>
           </div>
 
@@ -134,8 +134,8 @@ export const HowItWorks: React.FC = () => {
                 <FileVideo className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-sm font-bold text-white mb-1">MP4 Support</h4>
-                <p className="text-slate-400 text-xs leading-relaxed">Upload and process MP4 videos up to the configured 500 MB file-size limit.</p>
+                <h4 className="text-sm font-bold text-white mb-1">Multi-Format Support</h4>
+                <p className="text-slate-400 text-xs leading-relaxed">Upload and process MP4, MOV, WAV, and MP3 files up to the configured 500 MB limit.</p>
               </div>
             </div>
 
@@ -162,7 +162,7 @@ export const HowItWorks: React.FC = () => {
               What can NoiseCleaner help reduce?
             </h3>
             <p className="text-xs sm:text-sm text-slate-400 mb-6">
-              NoiseCleaner is designed to help reduce constant background sound profiles from video speech recordings:
+              NoiseCleaner is designed to help reduce constant background sound profiles from media speech recordings:
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
@@ -195,7 +195,7 @@ export const HowItWorks: React.FC = () => {
               About NoiseCleaner
             </h3>
             <p className="text-sm text-slate-300 leading-relaxed mb-6">
-              NoiseCleaner is a web-based video audio enhancement tool designed to reduce unwanted background noise while preserving the original video stream.
+              NoiseCleaner is a web-based video and audio enhancement tool designed to reduce unwanted background noise while preserving the original media stream quality.
             </p>
 
             <div className="pt-4 border-t border-slate-800/60">
@@ -216,3 +216,4 @@ export const HowItWorks: React.FC = () => {
     </div>
   );
 };
+

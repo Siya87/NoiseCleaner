@@ -24,7 +24,7 @@ def test_upload_invalid_file_type():
         files={"file": ("test.txt", b"dummy content", "text/plain")}
     )
     assert response.status_code == 400
-    assert "Please upload an MP4 video" in response.json()["detail"]
+    assert "supported file format" in response.json()["detail"]
 
 def test_upload_and_process_workflow():
     if not os.path.exists(SAMPLE_VIDEO_PATH):

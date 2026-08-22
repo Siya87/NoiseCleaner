@@ -9,12 +9,14 @@ import {
   VolumeX, 
   AlertTriangle,
   Sliders,
-  CheckCircle2
+  CheckCircle2,
+  Music
 } from 'lucide-react';
-import { ProcessingMode } from '../types';
+import { ProcessingMode, MediaType } from '../types';
 
 interface VideoPreviewProps {
   file: File;
+  mediaType?: MediaType;
   durationSeconds?: number | null;
   hasAudio?: boolean | null;
   mode: ProcessingMode;
@@ -25,6 +27,7 @@ interface VideoPreviewProps {
 
 export const VideoPreview: React.FC<VideoPreviewProps> = ({
   file,
+  mediaType = 'video',
   durationSeconds,
   hasAudio = true,
   mode,
@@ -32,6 +35,8 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
   onRemoveFile,
   onStartProcessing,
 }) => {
+  const isAudio = mediaType === 'audio';
+
   const formattedSize = useMemo(() => {
     const mb = file.size / (1024 * 1024);
     return `${mb.toFixed(1)} MB`;
@@ -44,7 +49,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   }, [durationSeconds]);
 
-  const videoObjectUrl = useMemo(() => {
+  const objectUrl = useMemo(() => {
     return URL.createObjectURL(file);
   }, [file]);
 
@@ -52,20 +57,32 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     <div className="w-full bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         
-        {/* Left Col: HTML5 Video Preview Player */}
+        {/* Left Col: HTML5 Preview Player (Video vs Audio) */}
         <div className="lg:col-span-7 flex flex-col gap-4">
-          <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner flex items-center justify-center group">
-            <video
-              src={videoObjectUrl}
-              controls
-              className="w-full h-full object-contain"
-            />
-          </div>
+          {isAudio ? (
+            <div className="rounded-2xl bg-slate-950 border border-slate-800 p-8 shadow-inner flex flex-col items-center justify-center text-center min-h-[220px]">
+              <div className="w-16 h-16 rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mb-4">
+                <Music className="w-8 h-8 text-cyan-400" />
+              </div>
+              <p className="text-sm font-semibold text-white mb-4 truncate max-w-full px-4">
+                {file.name}
+              </p>
+              <audio src={objectUrl} controls className="w-full max-w-md rounded-xl bg-slate-900" />
+            </div>
+          ) : (
+            <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner flex items-center justify-center group">
+              <video
+                src={objectUrl}
+                controls
+                className="w-full h-full object-contain"
+              />
+            </div>
+          )}
 
           {/* File Meta Badges */}
           <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-300">
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 font-mono">
-              <FileVideo className="w-3.5 h-3.5 text-cyan-400" />
+              {isAudio ? <Music className="w-3.5 h-3.5 text-cyan-400" /> : <FileVideo className="w-3.5 h-3.5 text-cyan-400" />}
               <span className="truncate max-w-[160px]" title={file.name}>{file.name}</span>
             </div>
 
@@ -186,7 +203,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
                 <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
                 <div>
                   <p className="font-bold text-sm text-rose-100">No Audio Track Detected</p>
-                  <p className="mt-0.5">This video does not contain an audio track. Please choose an MP4 video that has recorded audio.</p>
+                  <p className="mt-0.5">This file does not contain an audio track. Please choose a file with recorded audio.</p>
                 </div>
               </div>
             )}
@@ -214,7 +231,7 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
               }`}
             >
               <Wand2 className="w-4.5 h-4.5 text-slate-950 stroke-[2.5]" />
-              Clean My Video
+              {isAudio ? 'Clean My Audio' : 'Clean My Video'}
             </button>
           </div>
         </div>
@@ -223,3 +240,4 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     </div>
   );
 };
+

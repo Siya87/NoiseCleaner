@@ -8,6 +8,8 @@ class UploadResponse(BaseModel):
     file_size_bytes: int
     duration_seconds: Optional[float] = None
     has_audio: bool
+    has_video: bool = True
+    media_type: str = "video"
     audio_codec: Optional[str] = None
     message: Optional[str] = None
 
@@ -26,6 +28,8 @@ class StatusResponse(BaseModel):
     stage: str   # stage key e.g. "noise_reduction"
     stage_description: str
     progress: int  # 0 to 100
+    media_type: Optional[str] = "video"
+    has_video: Optional[bool] = True
     error: Optional[str] = None
     filename: Optional[str] = None
     cleaned_filename: Optional[str] = None

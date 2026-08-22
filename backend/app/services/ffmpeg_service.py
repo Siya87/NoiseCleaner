@@ -1,5 +1,6 @@
 import os
 import json
+import shutil
 import subprocess
 from typing import Dict, Any, Tuple, Optional
 from app.config import settings
@@ -49,9 +50,21 @@ class FFmpegService:
 
             format_info = data.get("format", {})
             duration = float(format_info.get("duration", 0.0))
+            if duration == 0.0 and audio_streams and "duration" in audio_streams[0]:
+                try:
+                    duration = float(audio_streams[0]["duration"])
+                except (ValueError, TypeError):
+                    pass
+            if duration == 0.0 and video_streams and "duration" in video_streams[0]:
+                try:
+                    duration = float(video_streams[0]["duration"])
+                except (ValueError, TypeError):
+                    pass
+
             size = int(format_info.get("size", 0))
 
             has_audio = len(audio_streams) > 0
+            has_video = len(video_streams) > 0
             audio_codec = audio_streams[0].get("codec_name") if has_audio else None
             sample_rate = int(audio_streams[0].get("sample_rate", 48000)) if has_audio else None
             channels = int(audio_streams[0].get("channels", 2)) if has_audio else None
@@ -59,7 +72,7 @@ class FFmpegService:
             return {
                 "duration": duration,
                 "file_size": size,
-                "has_video": len(video_streams) > 0,
+                "has_video": has_video,
                 "has_audio": has_audio,
                 "audio_codec": audio_codec,
                 "sample_rate": sample_rate,
@@ -74,14 +87,14 @@ class FFmpegService:
             raise RuntimeError(f"Could not probe file: {e}")
 
     @staticmethod
-    def extract_audio(video_path: str, output_wav_path: str) -> str:
+    def extract_audio(media_path: str, output_wav_path: str) -> str:
         """
-        Extract audio from MP4 video to 48kHz PCM WAV.
+        Extract audio from MP4/MOV/WAV/MP3 media file to 48kHz PCM WAV.
         """
         cmd = [
             settings.FFMPEG_PATH,
             "-y",  # overwrite
-            "-i", video_path,
+            "-i", media_path,
             "-vn",  # no video
             "-acodec", "pcm_s16le",
             "-ar", "48000",
@@ -103,16 +116,18 @@ class FFmpegService:
     def combine_audio_video(
         original_video_path: str,
         cleaned_audio_path: str,
-        output_mp4_path: str,
+        output_video_path: str,
         audio_bitrate: str = None
     ) -> str:
         """
         Combine original video stream with cleaned audio track.
-        Uses video codec: copy to keep video intact without re-encoding!
+        First attempts direct video stream copy (-c:v copy).
+        If container/codec makes stream copy impossible, falls back to high-quality re-encoding (-c:v libx264 -crf 18).
         """
         if audio_bitrate is None:
             audio_bitrate = settings.AUDIO_BITRATE
 
+        # Attempt 1: Stream copy original video stream
         cmd = [
             settings.FFMPEG_PATH,
             "-y",
@@ -124,18 +139,96 @@ class FFmpegService:
             "-map", "0:v:0",
             "-map", "1:a:0",
             "-shortest",
-            "-movflags", "+faststart",  # Web optimization for video player preview
-            output_mp4_path
+            "-movflags", "+faststart",
+            output_video_path
         ]
 
-        logger.info(f"Combining video + audio: {' '.join(cmd)}")
+        logger.info(f"Combining video + audio with stream copy: {' '.join(cmd)}")
         try:
             res = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=settings.PROCESSING_TIMEOUT_SECONDS)
-            if not os.path.exists(output_mp4_path) or os.path.getsize(output_mp4_path) == 0:
+            if os.path.exists(output_video_path) and os.path.getsize(output_video_path) > 0:
+                return output_video_path
+        except subprocess.CalledProcessError as e:
+            logger.warning(f"Stream copy failed for {original_video_path}: {e.stderr}. Attempting fallback video encode.")
+
+        # Attempt 2: Fallback re-encode video stream preserving quality
+        fallback_cmd = [
+            settings.FFMPEG_PATH,
+            "-y",
+            "-i", original_video_path,
+            "-i", cleaned_audio_path,
+            "-c:v", "libx264",
+            "-preset", "fast",
+            "-crf", "18",
+            "-c:a", "aac",
+            "-b:a", audio_bitrate,
+            "-map", "0:v:0",
+            "-map", "1:a:0",
+            "-shortest",
+            "-movflags", "+faststart",
+            output_video_path
+        ]
+
+        logger.info(f"Combining video + audio with fallback encode: {' '.join(fallback_cmd)}")
+        try:
+            res = subprocess.run(fallback_cmd, capture_output=True, text=True, check=True, timeout=settings.PROCESSING_TIMEOUT_SECONDS)
+            if not os.path.exists(output_video_path) or os.path.getsize(output_video_path) == 0:
                 raise RuntimeError("Rebuilding video produced an empty output file.")
-            return output_mp4_path
+            return output_video_path
         except subprocess.CalledProcessError as e:
             logger.error(f"FFmpeg combine video error: {e.stderr}")
             raise RuntimeError(f"Failed to combine video and audio: {e.stderr}")
 
+    @staticmethod
+    def export_audio(
+        cleaned_wav_path: str,
+        output_audio_path: str,
+        audio_bitrate: str = None
+    ) -> str:
+        """
+        Export cleaned PCM WAV audio to target output file format (WAV or MP3).
+        """
+        if audio_bitrate is None:
+            audio_bitrate = settings.AUDIO_BITRATE
+
+        ext = os.path.splitext(output_audio_path)[1].lower()
+
+        if ext == ".mp3":
+            cmd = [
+                settings.FFMPEG_PATH,
+                "-y",
+                "-i", cleaned_wav_path,
+                "-c:a", "libmp3lame",
+                "-b:a", audio_bitrate,
+                output_audio_path
+            ]
+            logger.info(f"Exporting MP3 audio: {' '.join(cmd)}")
+            try:
+                subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=settings.PROCESSING_TIMEOUT_SECONDS)
+            except subprocess.CalledProcessError as e:
+                logger.error(f"FFmpeg MP3 export error: {e.stderr}")
+                raise RuntimeError(f"Failed to export MP3 audio: {e.stderr}")
+        else:
+            # WAV export
+            cmd = [
+                settings.FFMPEG_PATH,
+                "-y",
+                "-i", cleaned_wav_path,
+                "-acodec", "pcm_s16le",
+                output_audio_path
+            ]
+            logger.info(f"Exporting WAV audio: {' '.join(cmd)}")
+            try:
+                subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=settings.PROCESSING_TIMEOUT_SECONDS)
+            except subprocess.CalledProcessError as e:
+                logger.error(f"FFmpeg WAV export error: {e.stderr}")
+                # Fallback to file copy
+                shutil.copyfile(cleaned_wav_path, output_audio_path)
+
+        if not os.path.exists(output_audio_path) or os.path.getsize(output_audio_path) == 0:
+            raise RuntimeError("Audio export produced an empty output file.")
+
+        return output_audio_path
+
 ffmpeg_service = FFmpegService()
+

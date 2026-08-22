@@ -13,6 +13,7 @@ import { Sparkles } from 'lucide-react';
 export function App() {
   const {
     selectedFile,
+    mediaType,
     fileDuration,
     hasAudio,
     jobId,
@@ -59,15 +60,15 @@ export function App() {
           <div className="text-center mb-10">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold mb-4 shadow-sm">
               <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
-              <span>FFmpeg Audio Denoising & Stream Preservation</span>
+              <span>FFmpeg Audio Denoising & Adaptive Noise Reduction Engine</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight mb-4 leading-tight">
-              Remove background noise from your <span className="bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">videos</span>
+              Remove background noise from your <span className="bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">videos & audio</span>
             </h1>
 
             <p className="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto font-normal leading-relaxed">
-              Clean speech, reduce unwanted background noise, and keep your original video quality.
+              Clean speech, reduce background noise, and preserve your original quality across MP4, MOV, WAV, and MP3.
             </p>
           </div>
 
@@ -82,6 +83,7 @@ export function App() {
             {status === 'idle' && selectedFile && (
               <VideoPreview
                 file={selectedFile}
+                mediaType={mediaType}
                 durationSeconds={fileDuration}
                 hasAudio={hasAudio}
                 mode={mode}
@@ -96,6 +98,7 @@ export function App() {
               <ProcessingProgress
                 stageDescription={stageDescription}
                 progress={progress}
+                mediaType={mediaType}
                 onCancel={cancelProcessing}
               />
             )}
@@ -104,8 +107,9 @@ export function App() {
             {status === 'completed' && jobId && (
               <ResultCard
                 jobId={jobId}
-                originalFilename={selectedFile?.name || 'video.mp4'}
+                originalFilename={selectedFile?.name || 'cleaned_file'}
                 cleanedFilename={cleanedFilename}
+                mediaType={mediaType}
                 onProcessAnother={resetAll}
               />
             )}
@@ -131,5 +135,6 @@ export function App() {
     </div>
   );
 }
+
 
 export default App;

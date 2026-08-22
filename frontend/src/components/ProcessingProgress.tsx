@@ -1,26 +1,39 @@
 import React from 'react';
 import { Loader2, Sparkles, CheckCircle2, Circle, Ban } from 'lucide-react';
+import { MediaType } from '../types';
 
 interface ProcessingProgressProps {
   stageDescription: string;
   progress: number;
+  mediaType?: MediaType;
   onCancel: () => void;
 }
 
-const STEP_LIST = [
+const VIDEO_STEPS = [
   { id: 'uploaded', label: 'Video uploaded', threshold: 10 },
   { id: 'extracted', label: 'Audio extracted', threshold: 25 },
   { id: 'noise', label: 'Removing background noise', threshold: 50 },
   { id: 'speech', label: 'Enhancing speech', threshold: 70 },
-  { id: 'normalize', label: 'Normalizing audio', threshold: 85 },
-  { id: 'rebuild', label: 'Rebuilding video', threshold: 95 },
+  { id: 'rebuild', label: 'Rebuilding video stream', threshold: 90 },
+];
+
+const AUDIO_STEPS = [
+  { id: 'uploaded', label: 'Audio uploaded', threshold: 10 },
+  { id: 'extracted', label: 'Audio analysis', threshold: 25 },
+  { id: 'noise', label: 'Removing background noise', threshold: 50 },
+  { id: 'speech', label: 'Enhancing speech', threshold: 70 },
+  { id: 'export', label: 'Exporting clean audio', threshold: 90 },
 ];
 
 export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
   stageDescription,
   progress,
+  mediaType = 'video',
   onCancel,
 }) => {
+  const isAudio = mediaType === 'audio';
+  const steps = isAudio ? AUDIO_STEPS : VIDEO_STEPS;
+
   return (
     <div className="w-full bg-slate-900/90 border border-slate-800 rounded-3xl p-8 sm:p-12 shadow-2xl backdrop-blur-xl flex flex-col items-center text-center">
       
@@ -37,10 +50,10 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
 
       {/* Main Header & Status */}
       <h3 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight mb-2">
-        Your video is being processed
+        {isAudio ? 'Your audio is being processed' : 'Your video is being processed'}
       </h3>
       <p className="text-sm text-cyan-400 font-semibold mb-6">
-        {stageDescription || 'Cleaning audio and preserving video stream...'}
+        {stageDescription || (isAudio ? 'Cleaning background noise...' : 'Cleaning audio and preserving video stream...')}
       </p>
 
       {/* Progress Bar & Percentage */}
@@ -61,7 +74,7 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
       {/* Real-time Processing Steps Checklist */}
       <div className="w-full max-w-md bg-slate-950/60 border border-slate-800/80 rounded-2xl p-5 mb-6 text-left">
         <div className="space-y-3 text-sm">
-          {STEP_LIST.map((step) => {
+          {steps.map((step) => {
             const isCompleted = progress >= step.threshold || progress === 100;
             const isCurrent = !isCompleted && progress >= (step.threshold - 20);
 
@@ -93,7 +106,7 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
 
       {/* Explanatory Helper Note */}
       <p className="text-xs text-slate-400 font-medium mb-6">
-        This may take a few minutes depending on your video length.
+        This may take a minute depending on your file duration.
       </p>
 
       {/* Cancel Button */}
@@ -109,3 +122,4 @@ export const ProcessingProgress: React.FC<ProcessingProgressProps> = ({
     </div>
   );
 };
+
