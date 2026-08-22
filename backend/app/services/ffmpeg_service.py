@@ -230,5 +230,41 @@ class FFmpegService:
 
         return output_audio_path
 
+    @staticmethod
+    def process_audio_pipeline(
+        input_wav_path: str,
+        output_wav_path: str,
+        filter_complex_str: str
+    ) -> str:
+        """
+        Run multi-stage FFmpeg native audio filtergraph on input WAV file.
+        """
+        cmd = [
+            settings.FFMPEG_PATH,
+            "-y",
+            "-i", input_wav_path,
+            "-af", filter_complex_str,
+            "-acodec", "pcm_s16le",
+            "-ar", "48000",
+            output_wav_path
+        ]
+
+        logger.info(f"Running FFmpeg audio pipeline: {' '.join(cmd)}")
+        try:
+            res = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                check=True,
+                timeout=settings.PROCESSING_TIMEOUT_SECONDS
+            )
+            if not os.path.exists(output_wav_path) or os.path.getsize(output_wav_path) == 0:
+                raise RuntimeError("Audio pipeline produced an empty output file.")
+            return output_wav_path
+        except subprocess.CalledProcessError as e:
+            logger.error(f"FFmpeg audio pipeline execution failed: {e.stderr}")
+            raise RuntimeError(f"FFmpeg audio filter execution failed: {e.stderr}")
+
 ffmpeg_service = FFmpegService()
+
 
