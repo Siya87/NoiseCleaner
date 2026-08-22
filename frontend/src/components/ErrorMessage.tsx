@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, RefreshCw, UploadCloud } from 'lucide-react';
+import { AlertCircle, RefreshCw, Upload } from 'lucide-react';
 
 interface ErrorMessageProps {
   message: string;
@@ -8,35 +8,36 @@ interface ErrorMessageProps {
 
 export const ErrorMessage: React.FC<ErrorMessageProps> = ({ message, onRetry }) => {
   return (
-    <div className="w-full bg-rose-950/40 border border-rose-800/80 rounded-3xl p-8 shadow-2xl backdrop-blur-xl flex flex-col items-center text-center animate-fadeIn">
-      <div className="w-16 h-16 rounded-2xl bg-rose-900/40 border border-rose-700/60 flex items-center justify-center mb-4 shadow-inner">
-        <AlertCircle className="w-8 h-8 text-rose-400" />
+    <div className="w-full bg-rose-950/20 border border-rose-900/50 rounded-xl p-6 flex flex-col items-center text-center animate-fadeIn">
+      <div className="w-10 h-10 rounded-lg bg-rose-950 border border-rose-900 flex items-center justify-center mb-3 text-rose-400">
+        <AlertCircle className="w-5 h-5 stroke-[1.75]" />
       </div>
 
-      <h4 className="text-xl font-bold text-rose-200 mb-2">Processing Issue</h4>
-      <p className="text-sm text-rose-300/90 max-w-lg mb-6 leading-relaxed">
+      <h4 className="text-base font-semibold text-rose-200 mb-1">Processing Issue</h4>
+      <p className="text-xs text-rose-300/80 max-w-md mb-5 leading-relaxed">
         {message}
       </p>
 
-      <div className="flex flex-col sm:flex-row items-center gap-3">
+      <div className="flex items-center gap-2.5">
         <button
           type="button"
           onClick={onRetry}
-          className="w-full sm:w-auto py-3 px-6 rounded-2xl bg-rose-900/60 hover:bg-rose-800 border border-rose-700 text-rose-100 font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-lg"
+          className="py-2 px-4 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-semibold text-xs transition-colors flex items-center gap-1.5"
         >
-          <RefreshCw className="w-4 h-4" />
+          <RefreshCw className="w-3.5 h-3.5" />
           Try Again
         </button>
 
         <button
           type="button"
           onClick={onRetry}
-          className="w-full sm:w-auto py-3 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 font-semibold text-sm transition-all flex items-center justify-center gap-2"
+          className="py-2 px-4 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white font-medium text-xs transition-colors flex items-center gap-1.5"
         >
-          <UploadCloud className="w-4 h-4 text-cyan-400" />
+          <Upload className="w-3.5 h-3.5 text-zinc-400" />
           Choose Another File
         </button>
       </div>
     </div>
   );
 };
+

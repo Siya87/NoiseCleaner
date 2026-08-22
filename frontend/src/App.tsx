@@ -8,7 +8,6 @@ import { ErrorMessage } from './components/ErrorMessage';
 import { HowItWorks } from './components/HowItWorks';
 import { Footer } from './components/Footer';
 import { useVideoProcessing } from './hooks/useVideoProcessing';
-import { Sparkles } from 'lucide-react';
 
 export function App() {
   const {
@@ -43,37 +42,27 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-cyan-500 selection:text-slate-950 flex flex-col justify-between overflow-x-hidden">
-      
-      {/* Background Ambient Glows */}
-      <div className="fixed top-0 left-1/2 -translate-x-1/2 w-[800px] h-[400px] bg-cyan-500/10 blur-[140px] pointer-events-none rounded-full" />
-      <div className="fixed bottom-0 right-10 w-[500px] h-[300px] bg-indigo-500/10 blur-[120px] pointer-events-none rounded-full" />
-
+    <div className="min-h-screen bg-zinc-950 text-zinc-100 font-sans selection:bg-zinc-800 selection:text-white flex flex-col justify-between overflow-x-hidden">
       <div>
         {/* Header Navigation */}
         <Header onNavClick={handleNavClick} />
 
         {/* Main Hero & Workspace Container */}
-        <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+        <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
           
           {/* Hero Header Section */}
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 text-xs font-semibold mb-4 shadow-sm">
-              <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
-              <span>FFmpeg Audio Denoising & Adaptive Noise Reduction Engine</span>
-            </div>
-
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight mb-4 leading-tight">
-              Remove background noise from your <span className="bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">videos & audio</span>
+          <div className="text-center mb-8 sm:mb-10">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight mb-3">
+              Clean background noise from your media
             </h1>
 
-            <p className="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto font-normal leading-relaxed">
-              Clean speech, reduce background noise, and preserve your original quality across MP4, MOV, WAV, and MP3.
+            <p className="text-zinc-400 text-sm sm:text-base max-w-xl mx-auto font-normal leading-relaxed">
+              Remove background noise from MP4, MOV, WAV, and MP3 files while preserving speech clarity and video streams.
             </p>
           </div>
 
           {/* Dynamic Workflow Workspace Area */}
-          <div className="transition-all duration-300">
+          <div className="transition-all duration-200">
             {/* 1. Idle State: Dropzone */}
             {status === 'idle' && !selectedFile && (
               <UploadDropzone onFileSelected={selectFile} maxSizeMB={500} />
@@ -136,5 +125,5 @@ export function App() {
   );
 }
 
-
 export default App;
+

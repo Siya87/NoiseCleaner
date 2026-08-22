@@ -8,8 +8,7 @@ import {
   Volume2, 
   VolumeX, 
   AlertTriangle,
-  Sliders,
-  CheckCircle2,
+  Check,
   Music
 } from 'lucide-react';
 import { ProcessingMode, MediaType } from '../types';
@@ -54,23 +53,23 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
   }, [file]);
 
   return (
-    <div className="w-full bg-slate-900/90 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div className="w-full bg-zinc-900/50 border border-zinc-800 rounded-xl p-6 sm:p-8 backdrop-blur-sm">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Left Col: HTML5 Preview Player (Video vs Audio) */}
-        <div className="lg:col-span-7 flex flex-col gap-4">
+        <div className="lg:col-span-7 flex flex-col gap-3">
           {isAudio ? (
-            <div className="rounded-2xl bg-slate-950 border border-slate-800 p-8 shadow-inner flex flex-col items-center justify-center text-center min-h-[220px]">
-              <div className="w-16 h-16 rounded-full bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mb-4">
-                <Music className="w-8 h-8 text-cyan-400" />
+            <div className="rounded-lg bg-zinc-950 border border-zinc-800/80 p-6 flex flex-col items-center justify-center text-center min-h-[200px]">
+              <div className="w-12 h-12 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center mb-3 text-zinc-300">
+                <Music className="w-5 h-5 stroke-[1.75]" />
               </div>
-              <p className="text-sm font-semibold text-white mb-4 truncate max-w-full px-4">
+              <p className="text-xs font-mono text-zinc-200 mb-4 truncate max-w-full px-4">
                 {file.name}
               </p>
-              <audio src={objectUrl} controls className="w-full max-w-md rounded-xl bg-slate-900" />
+              <audio src={objectUrl} controls className="w-full max-w-md rounded-md bg-zinc-900" />
             </div>
           ) : (
-            <div className="relative aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 shadow-inner flex items-center justify-center group">
+            <div className="relative aspect-video rounded-lg overflow-hidden bg-zinc-950 border border-zinc-800 flex items-center justify-center">
               <video
                 src={objectUrl}
                 controls
@@ -80,67 +79,61 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
           )}
 
           {/* File Meta Badges */}
-          <div className="flex flex-wrap items-center gap-2.5 text-xs text-slate-300">
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 font-mono">
-              {isAudio ? <Music className="w-3.5 h-3.5 text-cyan-400" /> : <FileVideo className="w-3.5 h-3.5 text-cyan-400" />}
-              <span className="truncate max-w-[160px]" title={file.name}>{file.name}</span>
+          <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-400 font-mono pt-1">
+            <div className="flex items-center gap-1.5 truncate max-w-[200px]" title={file.name}>
+              {isAudio ? <Music className="w-3.5 h-3.5 text-zinc-400 shrink-0" /> : <FileVideo className="w-3.5 h-3.5 text-zinc-400 shrink-0" />}
+              <span className="truncate">{file.name}</span>
             </div>
-
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 font-mono">
-              <HardDrive className="w-3.5 h-3.5 text-indigo-400" />
+            <span>·</span>
+            <div className="flex items-center gap-1">
+              <HardDrive className="w-3.5 h-3.5 text-zinc-500" />
               <span>{formattedSize}</span>
             </div>
-
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-950 border border-slate-800 font-mono">
-              <Clock className="w-3.5 h-3.5 text-emerald-400" />
+            <span>·</span>
+            <div className="flex items-center gap-1">
+              <Clock className="w-3.5 h-3.5 text-zinc-500" />
               <span>{formattedDuration}</span>
             </div>
-
-            {hasAudio === false ? (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 font-semibold">
-                <VolumeX className="w-3.5 h-3.5" />
-                <span>No Audio Track</span>
-              </div>
-            ) : (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-semibold">
-                <Volume2 className="w-3.5 h-3.5" />
-                <span>Audio Track OK</span>
-              </div>
+            {hasAudio === false && (
+              <>
+                <span>·</span>
+                <span className="text-rose-400 font-sans font-medium flex items-center gap-1">
+                  <VolumeX className="w-3.5 h-3.5" /> No audio track
+                </span>
+              </>
             )}
           </div>
         </div>
 
         {/* Right Col: Mode Controls & Start Button */}
-        <div className="lg:col-span-5 flex flex-col justify-between gap-6">
+        <div className="lg:col-span-5 flex flex-col justify-between gap-5">
           <div>
-            <div className="flex items-center justify-between mb-4">
-              <h4 className="text-lg font-bold text-white flex items-center gap-2">
-                <Sliders className="w-5 h-5 text-cyan-400" />
+            <div className="flex items-center justify-between mb-3">
+              <h4 className="text-xs font-semibold text-zinc-300 uppercase tracking-wider">
                 Noise Reduction Mode
               </h4>
-              <span className="text-xs text-slate-400 font-medium">Select Strength</span>
             </div>
 
-            {/* Mode Option Cards */}
-            <div className="grid grid-cols-1 gap-3 mb-4">
+            {/* Mode Options */}
+            <div className="space-y-2 mb-4">
               
               {/* Light Mode */}
               <button
                 type="button"
                 onClick={() => onModeChange('light')}
-                className={`p-3.5 rounded-2xl border text-left transition-all flex items-start justify-between ${
+                className={`w-full p-3 rounded-lg border text-left transition-colors flex items-start justify-between ${
                   mode === 'light'
-                    ? 'border-cyan-400 bg-cyan-950/40 shadow-lg shadow-cyan-500/10'
-                    : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
+                    ? 'border-zinc-500 bg-zinc-800/80 text-white'
+                    : 'border-zinc-800 bg-zinc-950/40 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300'
                 }`}
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm text-white">Light</span>
-                    {mode === 'light' && <CheckCircle2 className="w-4 h-4 text-cyan-400" />}
+                    <span className="font-semibold text-xs text-zinc-100">Light</span>
+                    {mode === 'light' && <Check className="w-3.5 h-3.5 text-zinc-100" />}
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    For clean speech. Reduces background hum with minimal voice alteration.
+                  <p className="text-[11px] text-zinc-400 mt-0.5 leading-normal">
+                    Reduces background hum with minimal voice alteration.
                   </p>
                 </div>
               </button>
@@ -149,20 +142,20 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
               <button
                 type="button"
                 onClick={() => onModeChange('balanced')}
-                className={`p-3.5 rounded-2xl border text-left transition-all flex items-start justify-between ${
+                className={`w-full p-3 rounded-lg border text-left transition-colors flex items-start justify-between ${
                   mode === 'balanced'
-                    ? 'border-cyan-400 bg-cyan-950/40 shadow-lg shadow-cyan-500/10'
-                    : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
+                    ? 'border-zinc-500 bg-zinc-800/80 text-white'
+                    : 'border-zinc-800 bg-zinc-950/40 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300'
                 }`}
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm text-white">Balanced</span>
-                    <span className="px-1.5 py-0.5 rounded text-[10px] bg-cyan-500/20 text-cyan-300 font-semibold border border-cyan-500/30">Recommended</span>
-                    {mode === 'balanced' && <CheckCircle2 className="w-4 h-4 text-cyan-400" />}
+                    <span className="font-semibold text-xs text-zinc-100">Balanced</span>
+                    <span className="px-1.5 py-0.5 rounded text-[10px] bg-zinc-800 border border-zinc-700 text-zinc-300 font-mono">Recommended</span>
+                    {mode === 'balanced' && <Check className="w-3.5 h-3.5 text-zinc-100" />}
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    Optimal balance between background noise reduction and clear speech.
+                  <p className="text-[11px] text-zinc-400 mt-0.5 leading-normal">
+                    Optimal balance between noise reduction and speech clarity.
                   </p>
                 </div>
               </button>
@@ -171,52 +164,41 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
               <button
                 type="button"
                 onClick={() => onModeChange('strong')}
-                className={`p-3.5 rounded-2xl border text-left transition-all flex items-start justify-between ${
+                className={`w-full p-3 rounded-lg border text-left transition-colors flex items-start justify-between ${
                   mode === 'strong'
-                    ? 'border-cyan-400 bg-cyan-950/40 shadow-lg shadow-cyan-500/10'
-                    : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
+                    ? 'border-zinc-500 bg-zinc-800/80 text-white'
+                    : 'border-zinc-800 bg-zinc-950/40 text-zinc-400 hover:border-zinc-700 hover:text-zinc-300'
                 }`}
               >
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-sm text-white">Strong</span>
-                    {mode === 'strong' && <CheckCircle2 className="w-4 h-4 text-cyan-400" />}
+                    <span className="font-semibold text-xs text-zinc-100">Strong</span>
+                    {mode === 'strong' && <Check className="w-3.5 h-3.5 text-zinc-100" />}
                   </div>
-                  <p className="text-xs text-slate-400 mt-0.5">
-                    For loud fans, AC, room hum, or heavy background noise.
+                  <p className="text-[11px] text-zinc-400 mt-0.5 leading-normal">
+                    For loud fans, AC, traffic, or heavy background noise.
                   </p>
                 </div>
               </button>
             </div>
 
-            {/* Strong Mode Warning Banner */}
-            {mode === 'strong' && (
-              <div className="p-3.5 rounded-xl bg-amber-950/40 border border-amber-700/50 text-amber-300 text-xs flex items-start gap-2.5 mb-4">
-                <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
-                <p>Strong processing may slightly affect voice naturalness.</p>
-              </div>
-            )}
-
             {/* No Audio Warning Banner */}
             {hasAudio === false && (
-              <div className="p-4 rounded-2xl bg-rose-950/50 border border-rose-800 text-rose-200 text-xs flex items-start gap-3 mb-4">
-                <AlertTriangle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
-                <div>
-                  <p className="font-bold text-sm text-rose-100">No Audio Track Detected</p>
-                  <p className="mt-0.5">This file does not contain an audio track. Please choose a file with recorded audio.</p>
-                </div>
+              <div className="p-3 rounded-lg bg-rose-950/40 border border-rose-900/60 text-rose-300 text-xs flex items-start gap-2 mb-3">
+                <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+                <p>No audio track detected in this file. Please select a file with recorded audio.</p>
               </div>
             )}
           </div>
 
           {/* Action Buttons */}
-          <div className="flex items-center gap-3 pt-2">
+          <div className="flex items-center gap-2.5 pt-1">
             <button
               type="button"
               onClick={onRemoveFile}
-              className="flex-1 py-3.5 px-4 rounded-2xl border border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800/80 font-semibold text-sm transition-all flex items-center justify-center gap-2"
+              className="flex-1 py-2 px-3 rounded-lg border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white font-medium text-xs transition-colors flex items-center justify-center gap-1.5"
             >
-              <Trash2 className="w-4 h-4 text-slate-400" />
+              <Trash2 className="w-3.5 h-3.5 text-zinc-400" />
               Change File
             </button>
 
@@ -224,13 +206,13 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
               type="button"
               disabled={hasAudio === false}
               onClick={onStartProcessing}
-              className={`flex-1 py-3.5 px-6 rounded-2xl font-extrabold text-sm transition-all shadow-xl flex items-center justify-center gap-2.5 ${
+              className={`flex-1 py-2 px-4 rounded-lg font-semibold text-xs transition-colors flex items-center justify-center gap-2 ${
                 hasAudio === false
-                  ? 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700/50'
-                  : 'bg-gradient-to-r from-cyan-500 via-teal-400 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-slate-950 shadow-cyan-500/25 hover:scale-[1.02] active:scale-[0.98]'
+                  ? 'bg-zinc-800 text-zinc-500 cursor-not-allowed border border-zinc-700/50'
+                  : 'bg-zinc-100 hover:bg-white text-zinc-950'
               }`}
             >
-              <Wand2 className="w-4.5 h-4.5 text-slate-950 stroke-[2.5]" />
+              <Wand2 className="w-3.5 h-3.5 stroke-[2]" />
               {isAudio ? 'Clean My Audio' : 'Clean My Video'}
             </button>
           </div>
@@ -240,4 +222,5 @@ export const VideoPreview: React.FC<VideoPreviewProps> = ({
     </div>
   );
 };
+
 

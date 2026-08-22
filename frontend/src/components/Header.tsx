@@ -7,48 +7,43 @@ interface HeaderProps {
 
 export const Header: React.FC<HeaderProps> = ({ onNavClick }) => {
   return (
-    <header className="sticky top-0 z-50 backdrop-blur-md bg-slate-950/85 border-b border-slate-800/80 transition-all">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <header className="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur-sm border-b border-zinc-800">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
         
         {/* Brand Logo & Name */}
         <div 
-          className="flex items-center gap-3 cursor-pointer group focus:outline-none focus:ring-2 focus:ring-cyan-500/50 rounded-xl p-1"
+          className="flex items-center gap-2.5 cursor-pointer rounded-lg transition-opacity hover:opacity-90 focus:outline-none focus:ring-1 focus:ring-zinc-700"
           onClick={() => onNavClick?.('home')}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => e.key === 'Enter' && onNavClick?.('home')}
           aria-label="NoiseCleaner Home"
         >
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 via-teal-400 to-indigo-500 flex items-center justify-center shadow-lg shadow-cyan-500/20 group-hover:scale-105 transition-transform duration-200">
-            <Volume2 className="w-5 h-5 text-slate-950 stroke-[2.5]" />
+          <div className="w-7 h-7 rounded-md bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-200">
+            <Volume2 className="w-4 h-4 stroke-[2]" />
           </div>
-          <div>
-            <span className="text-xl font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">
-              NoiseCleaner
-            </span>
-            <p className="text-[11px] text-slate-400 font-medium hidden sm:block">
-              Remove background noise from your videos
-            </p>
-          </div>
+          <span className="text-base font-semibold text-white tracking-tight">
+            NoiseCleaner
+          </span>
         </div>
 
         {/* Navigation Links */}
-        <nav className="flex items-center gap-5 sm:gap-7 text-sm font-medium text-slate-300" aria-label="Main Navigation">
+        <nav className="flex items-center gap-6 text-xs font-medium text-zinc-400" aria-label="Main Navigation">
           <button 
             onClick={() => onNavClick?.('home')} 
-            className="hover:text-cyan-400 transition-colors py-1 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 rounded-md px-1.5"
+            className="hover:text-zinc-100 transition-colors"
           >
             Home
           </button>
           <button 
             onClick={() => onNavClick?.('how-it-works')} 
-            className="hover:text-cyan-400 transition-colors py-1 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 rounded-md px-1.5"
+            className="hover:text-zinc-100 transition-colors"
           >
             How It Works
           </button>
           <button 
             onClick={() => onNavClick?.('about')} 
-            className="hover:text-cyan-400 transition-colors py-1 focus:outline-none focus:ring-2 focus:ring-cyan-500/40 rounded-md px-1.5 hidden sm:block"
+            className="hover:text-zinc-100 transition-colors hidden sm:block"
           >
             About
           </button>
@@ -57,10 +52,10 @@ export const Header: React.FC<HeaderProps> = ({ onNavClick }) => {
             href="https://github.com/Siya87/NoiseCleaner"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white transition-all text-xs font-semibold"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-zinc-900 border border-zinc-800 hover:border-zinc-700 text-zinc-300 hover:text-white transition-all text-xs font-medium"
             aria-label="NoiseCleaner GitHub Repository"
           >
-            <Github className="w-4 h-4 text-slate-300" />
+            <Github className="w-3.5 h-3.5 text-zinc-400" />
             <span>GitHub</span>
           </a>
         </nav>
@@ -69,3 +64,4 @@ export const Header: React.FC<HeaderProps> = ({ onNavClick }) => {
     </header>
   );
 };
+

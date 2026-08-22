@@ -1,5 +1,5 @@
 import React from 'react';
-import { Volume2, Github } from 'lucide-react';
+import { Github } from 'lucide-react';
 
 interface FooterProps {
   onNavClick?: (target: string) => void;
@@ -7,40 +7,35 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({ onNavClick }) => {
   return (
-    <footer className="w-full border-t border-slate-800/80 bg-slate-950/90 py-10 mt-16 text-xs text-slate-400">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-center justify-between gap-6">
+    <footer className="w-full border-t border-zinc-800 bg-zinc-950 py-8 mt-12 text-xs text-zinc-400">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
         
         {/* Brand & Copy */}
-        <div className="flex flex-col sm:flex-row items-center gap-3 text-center sm:text-left">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center">
-              <Volume2 className="w-3.5 h-3.5 text-cyan-400" />
-            </div>
-            <span className="font-extrabold text-slate-200 text-sm">NoiseCleaner</span>
-          </div>
-          <span className="hidden sm:inline text-slate-600">•</span>
-          <span className="text-slate-400 font-medium">Clean audio. Keep your video.</span>
-          <span className="hidden sm:inline text-slate-600">•</span>
-          <span>&copy; {new Date().getFullYear()} NoiseCleaner. All rights reserved.</span>
+        <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-center sm:text-left">
+          <span className="font-semibold text-zinc-200 text-sm">NoiseCleaner</span>
+          <span className="hidden sm:inline text-zinc-700">•</span>
+          <span className="text-zinc-400 font-normal">Remove background noise from your media.</span>
+          <span className="hidden sm:inline text-zinc-700">•</span>
+          <span className="text-zinc-500 font-mono text-[11px]">&copy; {new Date().getFullYear()} NoiseCleaner</span>
         </div>
 
         {/* Navigation Footer Links */}
-        <div className="flex items-center gap-6 font-medium text-slate-400">
+        <div className="flex items-center gap-5 font-medium text-zinc-400">
           <button 
             onClick={() => onNavClick?.('home')} 
-            className="hover:text-cyan-400 transition-colors"
+            className="hover:text-zinc-200 transition-colors"
           >
             Home
           </button>
           <button 
             onClick={() => onNavClick?.('how-it-works')} 
-            className="hover:text-cyan-400 transition-colors"
+            className="hover:text-zinc-200 transition-colors"
           >
             How It Works
           </button>
           <button 
             onClick={() => onNavClick?.('about')} 
-            className="hover:text-cyan-400 transition-colors"
+            className="hover:text-zinc-200 transition-colors"
           >
             About
           </button>
@@ -48,7 +43,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavClick }) => {
             href="https://github.com/Siya87/NoiseCleaner"
             target="_blank"
             rel="noopener noreferrer"
-            className="hover:text-cyan-400 transition-colors flex items-center gap-1"
+            className="hover:text-zinc-200 transition-colors flex items-center gap-1"
           >
             <Github className="w-3.5 h-3.5" />
             <span>GitHub</span>
@@ -59,3 +54,4 @@ export const Footer: React.FC<FooterProps> = ({ onNavClick }) => {
     </footer>
   );
 };
+
