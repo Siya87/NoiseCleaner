@@ -23,13 +23,13 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
     const isSupported = SUPPORTED_EXTENSIONS.some(ext => fileNameLower.endsWith(ext));
 
     if (!isSupported) {
-      setValidationError('Unsupported file format. Please upload an MP4, MOV, WAV, or MP3 file.');
+      setValidationError('Only MP4, MOV, WAV, and MP3 files are supported.');
       return;
     }
 
     const maxBytes = maxSizeMB * 1024 * 1024;
     if (file.size > maxBytes) {
-      setValidationError(`File too large. Maximum file size is ${maxSizeMB} MB.`);
+      setValidationError(`Maximum file size is ${maxSizeMB} MB.`);
       return;
     }
 
@@ -79,19 +79,21 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
             fileInputRef.current?.click();
           }
         }}
-        aria-label="Upload video or audio for noise reduction"
-        className={`relative group cursor-pointer rounded-xl border border-dashed transition-colors duration-200 p-8 sm:p-12 text-center flex flex-col items-center justify-center focus:outline-none focus:ring-1 focus:ring-zinc-700 ${
+        aria-label="Upload audio or video for noise reduction"
+        className={`relative group cursor-pointer rounded-xl border transition-all duration-200 p-8 sm:p-12 text-center flex flex-col items-center justify-center focus:outline-none focus:ring-1 focus:ring-zinc-700 ${
           isDragging
-            ? 'border-zinc-500 bg-zinc-900/80'
-            : 'border-zinc-800 hover:border-zinc-700 bg-zinc-900/40 hover:bg-zinc-900/60'
+            ? 'border-zinc-400 bg-zinc-900/90 border-solid scale-[1.005]'
+            : 'border-dashed border-zinc-800 hover:border-zinc-700 bg-zinc-900/40 hover:bg-zinc-900/60'
         }`}
       >
-        <div className="w-11 h-11 rounded-lg bg-zinc-900 border border-zinc-800 flex items-center justify-center text-zinc-300 mb-4 transition-colors group-hover:text-white group-hover:border-zinc-700">
+        <div className={`w-11 h-11 rounded-lg bg-zinc-900 border flex items-center justify-center mb-4 transition-colors ${
+          isDragging ? 'border-zinc-600 text-white' : 'border-zinc-800 text-zinc-400 group-hover:text-zinc-200 group-hover:border-zinc-700'
+        }`}>
           <Upload className="w-5 h-5 stroke-[1.75]" />
         </div>
 
         <h3 className="text-xl font-semibold text-white tracking-tight mb-1">
-          Drop your media file here
+          {isDragging ? 'Drop file to upload' : 'Drop your audio or video here'}
         </h3>
 
         <p className="text-xs text-zinc-400 font-medium mb-5">
@@ -104,16 +106,14 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
             e.stopPropagation();
             fileInputRef.current?.click();
           }}
-          className="px-5 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-medium text-xs transition-colors mb-5"
+          className="px-5 py-2 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 font-medium text-xs transition-colors mb-5 shadow-sm"
         >
-          Choose a file
+          Choose file
         </button>
 
-        <div className="flex items-center gap-2 text-xs text-zinc-500 font-mono">
-          <span>MP4 · MOV · WAV · MP3</span>
-          <span>·</span>
-          <span>Maximum {maxSizeMB} MB</span>
-        </div>
+        <p className="text-xs text-zinc-500 font-mono">
+          MP4 · MOV · WAV · MP3 · Up to {maxSizeMB} MB
+        </p>
 
         <input
           ref={fileInputRef}
@@ -143,5 +143,6 @@ export const UploadDropzone: React.FC<UploadDropzoneProps> = ({
     </div>
   );
 };
+
 
 
