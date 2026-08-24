@@ -49,6 +49,8 @@ class JobState:
         self.updated_at = time.time()
         if error:
             self.status = "failed"
+            self.stage = "failed"
+            self.stage_description = f"Processing failed: {error}"
             self.error = error
             logger.error(f"Job {self.job_id} failed at stage '{self.stage}': {error}")
             return

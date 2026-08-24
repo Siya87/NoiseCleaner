@@ -42,11 +42,18 @@ export function useVideoProcessing() {
         const url = URL.createObjectURL(file);
         const audio = document.createElement('audio');
         audio.preload = 'metadata';
+        const timeoutId = setTimeout(() => {
+          URL.revokeObjectURL(url);
+        }, 2500);
         audio.onloadedmetadata = () => {
-          setFileDuration(audio.duration);
+          clearTimeout(timeoutId);
+          if (audio.duration && !isNaN(audio.duration)) {
+            setFileDuration(audio.duration);
+          }
           URL.revokeObjectURL(url);
         };
         audio.onerror = () => {
+          clearTimeout(timeoutId);
           URL.revokeObjectURL(url);
         };
         audio.src = url;
@@ -55,8 +62,14 @@ export function useVideoProcessing() {
         const url = URL.createObjectURL(file);
         const video = document.createElement('video');
         video.preload = 'metadata';
+        const timeoutId = setTimeout(() => {
+          URL.revokeObjectURL(url);
+        }, 2500);
         video.onloadedmetadata = () => {
-          setFileDuration(video.duration);
+          clearTimeout(timeoutId);
+          if (video.duration && !isNaN(video.duration)) {
+            setFileDuration(video.duration);
+          }
           const audioTracks = (video as any).audioTracks;
           if (audioTracks && audioTracks.length > 0) {
             setHasAudio(true);
@@ -68,6 +81,7 @@ export function useVideoProcessing() {
           URL.revokeObjectURL(url);
         };
         video.onerror = () => {
+          clearTimeout(timeoutId);
           URL.revokeObjectURL(url);
         };
         video.src = url;
@@ -94,6 +108,9 @@ export function useVideoProcessing() {
 
       setJobId(uploadRes.job_id);
       setHasAudio(uploadRes.has_audio);
+      if (uploadRes.duration_seconds && uploadRes.duration_seconds > 0) {
+        setFileDuration(uploadRes.duration_seconds);
+      }
       if (uploadRes.media_type) {
         setMediaType(uploadRes.media_type);
       }
@@ -109,9 +126,11 @@ export function useVideoProcessing() {
       await api.startProcessing(uploadRes.job_id, mode);
 
       // 3. Poll status endpoint every 1.5s
+      let pollErrorCount = 0;
       pollIntervalRef.current = setInterval(async () => {
         try {
           const statusRes: StatusResponse = await api.getStatus(uploadRes.job_id);
+          pollErrorCount = 0;
           setStatus(statusRes.status);
           setStageDescription(statusRes.stage_description);
           setProgress(statusRes.progress);
@@ -132,7 +151,13 @@ export function useVideoProcessing() {
             stopPolling();
           }
         } catch (err: any) {
+          pollErrorCount++;
           logger_client_err(err);
+          if (pollErrorCount >= 6) {
+            stopPolling();
+            setStatus('failed');
+            setError('Lost connection to processing server. Please try again.');
+          }
         }
       }, 1500);
 

@@ -41,7 +41,7 @@ class FFmpegService:
         ]
 
         try:
-            res = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=15)
+            res = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=10)
             data = json.loads(res.stdout)
             
             streams = data.get("streams", [])
@@ -79,6 +79,9 @@ class FFmpegService:
                 "channels": channels,
                 "streams_count": len(streams)
             }
+        except subprocess.TimeoutExpired:
+            logger.error(f"FFprobe timed out for file {file_path}")
+            raise RuntimeError(f"FFprobe media analysis timed out after 10 seconds.")
         except subprocess.CalledProcessError as e:
             logger.error(f"FFprobe failed for {file_path}: {e.stderr}")
             raise RuntimeError(f"FFprobe analysis failed: {e.stderr}")
@@ -104,10 +107,13 @@ class FFmpegService:
 
         logger.info(f"Extracting audio: {' '.join(cmd)}")
         try:
-            res = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=settings.PROCESSING_TIMEOUT_SECONDS)
+            res = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=60)
             if not os.path.exists(output_wav_path) or os.path.getsize(output_wav_path) == 0:
                 raise RuntimeError("Audio extraction produced empty output file.")
             return output_wav_path
+        except subprocess.TimeoutExpired:
+            logger.error(f"Audio extraction timed out for {media_path}")
+            raise RuntimeError("Audio extraction timed out after 60 seconds.")
         except subprocess.CalledProcessError as e:
             logger.error(f"FFmpeg extract audio error: {e.stderr}")
             raise RuntimeError(f"Failed to extract audio stream: {e.stderr}")
@@ -145,9 +151,12 @@ class FFmpegService:
 
         logger.info(f"Combining video + audio with stream copy: {' '.join(cmd)}")
         try:
-            res = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=settings.PROCESSING_TIMEOUT_SECONDS)
+            res = subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=120)
             if os.path.exists(output_video_path) and os.path.getsize(output_video_path) > 0:
                 return output_video_path
+        except subprocess.TimeoutExpired:
+            logger.error(f"Stream copy timed out for {original_video_path}")
+            raise RuntimeError("Video rebuilding timed out after 120 seconds.")
         except subprocess.CalledProcessError as e:
             logger.warning(f"Stream copy failed for {original_video_path}: {e.stderr}. Attempting fallback video encode.")
 
@@ -171,10 +180,13 @@ class FFmpegService:
 
         logger.info(f"Combining video + audio with fallback encode: {' '.join(fallback_cmd)}")
         try:
-            res = subprocess.run(fallback_cmd, capture_output=True, text=True, check=True, timeout=settings.PROCESSING_TIMEOUT_SECONDS)
+            res = subprocess.run(fallback_cmd, capture_output=True, text=True, check=True, timeout=180)
             if not os.path.exists(output_video_path) or os.path.getsize(output_video_path) == 0:
                 raise RuntimeError("Rebuilding video produced an empty output file.")
             return output_video_path
+        except subprocess.TimeoutExpired:
+            logger.error(f"Video fallback encoding timed out for {original_video_path}")
+            raise RuntimeError("Video encoding timed out after 180 seconds.")
         except subprocess.CalledProcessError as e:
             logger.error(f"FFmpeg combine video error: {e.stderr}")
             raise RuntimeError(f"Failed to combine video and audio: {e.stderr}")
@@ -204,7 +216,10 @@ class FFmpegService:
             ]
             logger.info(f"Exporting MP3 audio: {' '.join(cmd)}")
             try:
-                subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=settings.PROCESSING_TIMEOUT_SECONDS)
+                subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=60)
+            except subprocess.TimeoutExpired:
+                logger.error(f"MP3 export timed out for {cleaned_wav_path}")
+                raise RuntimeError("MP3 audio export timed out.")
             except subprocess.CalledProcessError as e:
                 logger.error(f"FFmpeg MP3 export error: {e.stderr}")
                 raise RuntimeError(f"Failed to export MP3 audio: {e.stderr}")
@@ -219,7 +234,10 @@ class FFmpegService:
             ]
             logger.info(f"Exporting WAV audio: {' '.join(cmd)}")
             try:
-                subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=settings.PROCESSING_TIMEOUT_SECONDS)
+                subprocess.run(cmd, capture_output=True, text=True, check=True, timeout=60)
+            except subprocess.TimeoutExpired:
+                logger.error(f"WAV export timed out for {cleaned_wav_path}")
+                raise RuntimeError("WAV audio export timed out.")
             except subprocess.CalledProcessError as e:
                 logger.error(f"FFmpeg WAV export error: {e.stderr}")
                 # Fallback to file copy
@@ -256,15 +274,16 @@ class FFmpegService:
                 capture_output=True,
                 text=True,
                 check=True,
-                timeout=settings.PROCESSING_TIMEOUT_SECONDS
+                timeout=120
             )
             if not os.path.exists(output_wav_path) or os.path.getsize(output_wav_path) == 0:
                 raise RuntimeError("Audio pipeline produced an empty output file.")
             return output_wav_path
+        except subprocess.TimeoutExpired:
+            logger.error(f"FFmpeg audio pipeline timed out for {input_wav_path}")
+            raise RuntimeError("Audio noise reduction filter timed out after 120 seconds.")
         except subprocess.CalledProcessError as e:
             logger.error(f"FFmpeg audio pipeline execution failed: {e.stderr}")
             raise RuntimeError(f"FFmpeg audio filter execution failed: {e.stderr}")
 
 ffmpeg_service = FFmpegService()
-
-
